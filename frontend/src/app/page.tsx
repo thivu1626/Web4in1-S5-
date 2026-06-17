@@ -149,6 +149,7 @@ export default function HomePage() {
 
             <nav className="hidden md:flex items-center gap-8 font-medium">
               <a href="#tours" className="text-gray-700 hover:text-blue-600 transition-colors">Tours</a>
+              <button onClick={() => navigate('/bus')} className="text-gray-700 hover:text-blue-600 transition-colors cursor-pointer">Vé xe khách</button>
               <a href="#destinations" className="text-gray-700 hover:text-blue-600 transition-colors">Điểm đến</a>
               <a href="#about" className="text-gray-700 hover:text-blue-600 transition-colors">Về chúng tôi</a>
               <a href="#contact" className="text-gray-700 hover:text-blue-600 transition-colors">Liên hệ</a>

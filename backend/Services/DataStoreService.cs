@@ -10,6 +10,8 @@ namespace Backend.Services
         public List<Tour> Tours { get; } = new();
         public List<Booking> Bookings { get; } = new();
         public List<Room> Rooms { get; } = new();
+        public List<BusRoute> BusRoutes { get; } = new();
+        public List<BusTicket> BusTickets { get; } = new();
 
         public DataStoreService()
         {
@@ -147,6 +149,35 @@ namespace Backend.Services
                 Guests = 3,
                 Total = 15600000,
                 Status = "pending"
+            });
+
+            // Seed Bus Routes (xe khách đến điểm đến của các tour)
+            var busImage = "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957";
+            BusRoutes.Add(new BusRoute { Id = "BUS-1", From = "Hà Nội", To = "Quảng Ninh", TourId = "1", TourTitle = "Du ngoạn Vịnh Hạ Long", Operator = "Hoàng Long", BusType = "Giường nằm", Departure = "07:00", Duration = "3 giờ 30 phút", Price = 250000, SeatsAvailable = 28, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-2", From = "Hà Nội", To = "Quảng Ninh", TourId = "1", TourTitle = "Du ngoạn Vịnh Hạ Long", Operator = "Kumho Việt Thanh", BusType = "Limousine", Departure = "13:30", Duration = "3 giờ", Price = 350000, SeatsAvailable = 11, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-3", From = "TP. Hồ Chí Minh", To = "Kiên Giang", TourId = "2", TourTitle = "Thiên đường Phú Quốc", Operator = "Phương Trang", BusType = "Giường nằm", Departure = "06:30", Duration = "6 giờ", Price = 320000, SeatsAvailable = 32, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-4", From = "Hà Nội", To = "Lào Cai", TourId = "3", TourTitle = "Mù Cang Chải - Sa Pa", Operator = "Sao Việt", BusType = "Giường nằm", Departure = "21:00", Duration = "5 giờ 30 phút", Price = 300000, SeatsAvailable = 24, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-5", From = "Hà Nội", To = "Lào Cai", TourId = "3", TourTitle = "Mù Cang Chải - Sa Pa", Operator = "Inter Bus Line", BusType = "Limousine", Departure = "22:30", Duration = "5 giờ", Price = 420000, SeatsAvailable = 9, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-6", From = "Huế", To = "Đà Nẵng", TourId = "4", TourTitle = "Biển xanh Đà Nẵng", Operator = "Hải Vân", BusType = "Ghế ngồi", Departure = "08:00", Duration = "2 giờ 30 phút", Price = 120000, SeatsAvailable = 40, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-7", From = "Đà Nẵng", To = "Quảng Nam", TourId = "5", TourTitle = "Phố cổ Hội An", Operator = "Barri Travel", BusType = "Limousine", Departure = "09:00", Duration = "1 giờ", Price = 90000, SeatsAvailable = 16, Image = busImage });
+            BusRoutes.Add(new BusRoute { Id = "BUS-8", From = "TP. Hồ Chí Minh", To = "Khánh Hòa", TourId = "6", TourTitle = "Nha Trang - Vịnh xanh", Operator = "Phương Trang", BusType = "Giường nằm", Departure = "20:00", Duration = "8 giờ", Price = 280000, SeatsAvailable = 30, Image = busImage });
+
+            // Seed Bus Tickets demo
+            BusTickets.Add(new BusTicket
+            {
+                Id = "BUST-DEMO0001",
+                RouteId = "BUS-1",
+                From = "Hà Nội",
+                To = "Quảng Ninh",
+                Operator = "Hoàng Long",
+                BusType = "Giường nằm",
+                Departure = "07:00",
+                UserId = "3",
+                UserEmail = "user@travelhub.com",
+                Date = "2026-07-14",
+                Seats = 2,
+                Total = 500000,
+                Status = "confirmed"
             });
         }
     }
