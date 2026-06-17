@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ImageWithFallback } from '@/components/figma/ImageWithFallback';
 import { useCart } from '@/contexts/CartContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { MapPin, Calendar, Users, Star, Clock, CheckCircle, X, Heart, Share2, Plane, Loader2 } from 'lucide-react';
+import { MapPin, Calendar, Users, Star, Clock, CheckCircle, X, Heart, Share2, Plane, Loader2, Bus } from 'lucide-react';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:5200';
 
@@ -286,6 +286,14 @@ export default function TourDetailPage() {
                 className="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mb-2 font-semibold cursor-pointer"
               >
                 Đặt ngay
+              </button>
+
+              <button
+                onClick={() => navigate(`/bus?destination=${encodeURIComponent(tour.location)}`)}
+                className="w-full py-3 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors mb-2 font-semibold cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Bus className="size-5" />
+                Đặt xe khách đến đây
               </button>
 
               <p className="text-xxs text-center text-gray-500">

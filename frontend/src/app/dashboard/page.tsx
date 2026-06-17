@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
-import { Plane, Package, FileText, User, Download, Trash2, Star, Calendar, MapPin, Loader2 } from 'lucide-react';
+import { Plane, Package, FileText, User, Download, Trash2, Star, Calendar, MapPin, Loader2, Bus, Clock, Armchair } from 'lucide-react';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://127.0.0.1:5200';
 
@@ -14,6 +14,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('bookings');
   const [bookings, setBookings] = useState<any[]>([]);
+  const [busTickets, setBusTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -55,11 +56,25 @@ export default function DashboardPage() {
     }
   };
 
+  const fetchBusTickets = async () => {
+    if (!user) return;
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/bus-bookings/user/${encodeURIComponent(user.email)}`);
+      if (!response.ok) throw new Error('Không thể tải vé xe khách');
+      const data = await response.json();
+      setBusTickets(data);
+    } catch (err) {
+      console.error(err);
+      setBusTickets([]);
+    }
+  };
+
   useEffect(() => {
     if (!user) {
       router.push('/login');
     } else {
       fetchBookings();
+      fetchBusTickets();
     }
   }, [user, router]);
 
@@ -96,6 +111,21 @@ export default function DashboardPage() {
 
   const handleDownloadInvoice = (id: string) => {
     alert(`Đang tải hóa đơn ${id}...`);
+  };
+
+  const handleCancelBusTicket = async (id: string) => {
+    if (!confirm('Bạn có chắc muốn hủy vé xe này?')) return;
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/bus-bookings/${id}`, {
+        method: 'DELETE',
+      });
+      if (!response.ok) throw new Error('Hủy vé xe thất bại');
+      alert('Đã hủy vé xe khách thành công!');
+      fetchBusTickets();
+    } catch (err: any) {
+      alert(err.message || 'Lỗi kết nối máy chủ');
+      setBusTickets(prev => prev.filter(t => t.id !== id));
+    }
   };
 
   if (!user) {
@@ -147,6 +177,18 @@ export default function DashboardPage() {
               >
                 <Package className="size-5" />
                 <span>Đặt tour của tôi</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('bus')}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors font-semibold cursor-pointer ${
+                  activeTab === 'bus'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <Bus className="size-5" />
+                <span>Vé xe khách</span>
               </button>
 
               <button
@@ -273,6 +315,89 @@ export default function DashboardPage() {
                                 Hủy tour
                               </button>
                             </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {/* Bus Tickets Tab */}
+            {activeTab === 'bus' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-2xl text-gray-900 font-bold">Vé xe khách của tôi</h2>
+                  <Link
+                    href="/bus"
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm"
+                  >
+                    + Đặt vé xe
+                  </Link>
+                </div>
+
+                {busTickets.length === 0 ? (
+                  <div className="text-center py-12 bg-white rounded-xl border border-gray-100 shadow-sm">
+                    <Bus className="size-12 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500 mb-4 font-semibold">Bạn chưa đặt vé xe khách nào</p>
+                    <Link
+                      href="/bus"
+                      className="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                    >
+                      Đặt vé xe ngay
+                    </Link>
+                  </div>
+                ) : (
+                  busTickets.map((ticket) => (
+                    <div key={ticket.id} className="bg-white rounded-xl p-6 border border-gray-100 shadow-sm">
+                      <div className="flex flex-col md:flex-row gap-4">
+                        <div className="size-16 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
+                          <Bus className="size-8 text-blue-600" />
+                        </div>
+
+                        <div className="flex-1">
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="text-xl text-gray-900 font-bold">{ticket.from} → {ticket.to}</h3>
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                ticket.status === 'confirmed'
+                                  ? 'bg-green-100 text-green-700'
+                                  : 'bg-yellow-100 text-yellow-700'
+                              }`}
+                            >
+                              {ticket.status === 'confirmed' ? 'Đã xác nhận' : 'Chờ xác nhận'}
+                            </span>
+                          </div>
+
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 text-sm font-medium">
+                            <div>
+                              <p className="text-gray-500 text-xs">Mã vé</p>
+                              <p className="text-gray-900 font-bold">{ticket.id}</p>
+                            </div>
+                            <div>
+                              <p className="text-gray-500 text-xs flex items-center gap-1"><Calendar className="size-3" /> Ngày đi</p>
+                              <p className="text-gray-900">{ticket.date}</p>
+                            </div>
+                            <div>
+                              <p className="text-gray-500 text-xs flex items-center gap-1"><Clock className="size-3" /> Giờ • Hãng</p>
+                              <p className="text-gray-900">{ticket.departure} • {ticket.operator}</p>
+                            </div>
+                            <div>
+                              <p className="text-gray-500 text-xs flex items-center gap-1"><Armchair className="size-3" /> Số vé</p>
+                              <p className="text-gray-900">{ticket.seats} vé ({ticket.busType})</p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-4 border-t">
+                            <div className="text-2xl text-blue-600 font-bold">{Number(ticket.total).toLocaleString('vi-VN')}đ</div>
+                            <button
+                              onClick={() => handleCancelBusTicket(ticket.id)}
+                              className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2 font-semibold text-sm cursor-pointer"
+                            >
+                              <Trash2 className="size-4" />
+                              Hủy vé
+                            </button>
                           </div>
                         </div>
                       </div>
